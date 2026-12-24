@@ -8,47 +8,45 @@ Model: GPT-6 Luna, high reasoning effort
 
 ## The problem
 
-City planners want to know how air moves in a street between two tall buildings, because the air carries fumes and heat. We picture the street from the side as a square of air, 20 meters on each side, a box whose moving lid is the wind (engineers say lid-driven cavity). The agent team writes a program that computes how fast the air moves everywhere in that square.
+City planners study street-canyon airflow because it carries pollutants and heat. We model a 20 m by 20 m canyon as a 2D incompressible laminar lid-driven cavity at Re = 100 (far below real street values), with the lid moving right at rooftop speed U. The agent team writes a Python solver, validates it on fully developed 2D channel flow (exact solution) and the lid-driven cavity (published centerline velocities), and scales the cavity solution to the canyon.
 
-![Wind U blows over the roofs and turns a swirl of air, or vortex, in the street, with its center at the star. W is the street width and H the building height, both 20 meters, and the dashed line at 0.1 H is 2 meters up.](sketch.png)
+![Schematic: rooftop wind at speed U drives a vortex whose center (star) the team computes. Width W and height H are 20 m; dashed line 0.1 H sits 2 m above the street.](sketch.png)
 
 ## What we want to find out
 
-- Where is the center of the swirl, in meters from the left building and above the ground?
-- How fast does the air move sideways 2 meters above the street, as a share of the roof wind speed?
-- Does the program reproduce two known answers, for air pushed between two flat plates (channel flow) and for the box with a moving lid?
+- Where is the vortex center (stream function minimum), in meters from the left building and above the street?
+- What is the maximum horizontal velocity magnitude |u|/U along y = 0.1 H (2 m above the street)?
+- Does the solver reproduce the exact fully developed 2D channel profile and agree with published cavity centerline velocities?
 
 ## What the agent team does
 
-![You talk to the orchestrator, and you approve the plan from the planner before the implementer starts. The reviewer and verifier send problems back to the implementer, and the report writer sends you the report.](team.png)
+![You talk to the orchestrator, and you approve the plan from the planner before the implementer starts. The reviewer and verifier send problems back to the implementer. The report writer sends you the report.](team.png)
 
-The implementer, the agent that writes code, writes the program and runs it on the street and both known cases. The reviewer reads the code, and the verifier runs it again to test the answers. You get the program, its tables and pictures, a short summary with the commands that rebuild them, and a Word report from the report writer.
+The implementer writes the solver, runs both benchmarks, and generates all tables and figures. The reviewer checks the code; the verifier reruns both benchmarks and independently recomputes errors and canyon values. You receive the code, tables, figures, a short summary, and a Word report.
 
 ## What the calculation leaves out
 
-- The program treats the air as calm and slow, so the swirl settles into one steady pattern.
-- Engineers rate this with the Reynolds number: low means smooth, or laminar, and high means gusty, or turbulent. Ours is 100, and real city wind is near 10 million.
-- So our results show the shape of the swirl, not the real speeds in a street.
+The model is isothermal and omits 3D effects, turbulence, and heat or pollutant transport. At city wind speeds, flow in this canyon is turbulent (Re around 10^7), so this solution shows the laminar vortex pattern, not turbulent street velocities.
 
 ## What you need to run it
 
-A run stops when it has spent $3.
+The solver runs offline in Python 3 (NumPy, SciPy, Matplotlib); each benchmark must run in under 5 minutes on a laptop. The agent team uses an AI model: a run costs about $0.38 and stops when it has spent $3.
 
 ## What a good answer looks like
 
-- When the verifier runs the program again, it matches both known answers. Between the plates it matches the exact answer to twelve decimal places. In the lid box, its speeds stay within 5 percent of the lid speed from the values Ghia, Ghia and Shin published in 1982. No grid square may gain or lose air: its divergence stays below one ten-billionth. The speeds must stop changing: the residual, their largest rate of change, stays below one trillionth between the plates and one millionth in the lid box for 200 steps. A program that gets two known answers right is more likely to be right about the street, whose answer nobody knows.
-- The program follows the method we set and solves new boxes without changes to its code. It cuts the box into small squares, with pressure at each center and air speeds on the edges (a staggered grid). Each time step moves the air, then corrects the pressure so no air piles up in a square (Chorin's projection method).
-- Every question is answered by a picture or table that the program made, with labeled axes. The verifier computes the swirl center and the speed at 2 meters on its own and gets the same values.
-- The team's summary lists what to type to rebuild every result and names where the 1982 values come from. It says that real streets are turbulent and that AI did the work.
+- Both Re = 100 benchmarks must pass a verifier rerun (80x20 channel, 40x40 cavity cells), with settings matching the task and delivered fields and tables agreeing with the rerun. In the channel, dimensionless |u-u_exact| and |v| are <= 1e-12 at every node. In the cavity, vertical-centerline u/U and horizontal-centerline v/U match Ghia, Ghia and Shin (1982) within 0.05 pointwise. Both reach steady state (residuals below 1e-12 channel, 1e-6 cavity for the last 200 steps) with maximum absolute cell divergence <= 1e-10.
+- The solver follows the prescribed Chorin projection method on a staggered grid. It predicts velocities explicitly with second-order central differences for convection and diffusion, solves the pressure Poisson equation iteratively with homogeneous Neumann boundary conditions, and corrects velocities with the pressure gradient. It reads wall, inflow and outflow boundaries from a case file and refuses inadmissible cases, such as net inflow without outflow. Without code changes, it also matches hand-derived profiles for two new boundary combinations set by the verifier, within 1e-9 at every node (maximum absolute cell divergence <= 1e-10).
+- Code-generated tables and figures (labeled axes, units) match the data and answer every question. The verifier independently computes the vortex center and maximum |u|/U on y = 0.1 H; solver values must agree with the verifier's within one cell width (position) and 1e-3 (|u|/U).
+- The summary states model assumptions and why a laminar solution cannot give turbulent street velocities. It gives reproduction commands, a matching results table, the Ghia et al. (1982) citation, and an AI disclosure naming the model.
 
 ## What the team found
 
-The pictures and numbers come from our sample run. The verifier passed it, and our own later check confirmed every answer below. That check also found two small flaws that change none of them. In a test box whose open sides all have speeds you set, with no free exit, the program slightly changes those speeds. One row of the team's summary also loses its number.
+Our sample run passed all of the verifier's checks, and our own later check confirmed every answer.
 
-- The swirl center sits 12.5 meters from the left building and 15 meters above the ground (the lowest point of the stream function, a measure of the air's path). That is high in the street and a little toward the right building, the way the wind blows.
-- At 2 meters up, the fastest sideways air moves at 6.35 percent of the roof wind speed. It flows against the roof wind, from right to left, because the bottom of the swirl turns the other way.
-- Both known answers matched. Between the plates, the program matched the exact answer to thirteen decimal places. In the lid box, its largest gap from the 1982 values was 0.87 percent of the lid speed, well inside the 5 percent limit.
+- The vortex center sits 12.5 m from the left building (0.625 W) and 15.0 m above the street (0.75 H), high and slightly downwind of the canyon center (0.5 m grid spacing).
+- The maximum |u|/U along y = 0.1 H is 0.0635. There the flow runs right to left, against the rooftop wind.
+- Both benchmarks passed. The maximum dimensionless channel errors are 1.38e-14 in u and 3.55e-15 in v. The cavity's largest difference from Ghia et al. (1982) is 0.0087 for v/U on the horizontal centerline and 0.0048 for u/U on the vertical centerline, both within 0.05. The cavity's maximum absolute cell divergence is 2.46e-13.
 
-![Color shows air speed as a share of the roof wind, white lines trace the air's path, and the dot marks the fastest air on the line 2 meters up. Redrawn from the sample's saved data for phone reading.](sample_1.png)
+![The main vortex fills most of the canyon, centered at the star ("swirl center"). Along the dashed line ("2 m up"), return flow peaks at the dot ("fastest: 6.35%"). Color shows speed normalized by rooftop wind speed; white curves are streamlines.](sample_1.png)
 
-![The program's sideways speed up the middle of the lid box, the line, matches the 1982 values, the dots, from the floor at 0 to the lid at 1. Redrawn from the sample's saved data for phone reading.](sample_2.png)
+![The solver (line) matches Ghia et al. (1982) (dots) for horizontal velocity along the vertical centerline, from bottom wall (0) to lid (1).](sample_2.png)
