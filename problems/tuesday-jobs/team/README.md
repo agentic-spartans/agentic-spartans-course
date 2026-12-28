@@ -23,12 +23,12 @@ Run small first: in `task.md`, change the 10 moments and 50 jobs to 5 and 25.
 The files that start with a dot are hidden: show them with Command + Shift + period on Mac, View › Show › Hidden items on Windows, or Ctrl + H on Linux.
 
 - `task.md`: the task and its three checks. Edit it to change what a run does.
-- `opencode.json`: the model and what the agents may do. Agents may read and write anything in this folder; anything outside it asks first.
+- `opencode.json`: the model and what the agents may do.
 - `.opencode/agents/`: one short file per agent. `orchestrator.md` is empty on purpose: its instructions live in `/do`.
 - `.opencode/commands/do.md`: the saved prompt behind `/do`, the run order and the plan pause.
 - `AGENTS.md`: rules every agent reads.
-- `.opencode/plugins/run-cost-limit.js`: limits each chat and its agents to about $3. Calls already running can go over. Type `/add-dollar` in that chat to add $1 and continue. Helper agents start in the foreground, so Stop stops them too (unless you press Ctrl+B).
+- `.opencode/plugins/run-cost-limit.js`: limits each chat and its agents to about $3. Calls already running can go over. Type `/add-dollar` in that chat to add $1 and continue. Stop in the main chat stops its helper agents too.
 - `.opencode/plugins/report-docx.js` and `.opencode/vendor/`: turn `report.md` into `report.docx` inside OpenCode, so you install nothing.
 - `.opencode/agent_template.md` and `tools/render_page.py`: from the starter team; this team does not use them.
 
-These rules prevent accidents; they do not lock the agents in. Keep files you care about out of AgentTeams.
+The agents are told to work only in this folder, but nothing locks them in. Keep a backup of files you care about, and have no private files where the agents can reach them.

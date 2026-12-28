@@ -7,10 +7,7 @@ permission:
     "runs/*/report.md": allow
     "runs/*/deliverable/*": deny
     "runs/*/work/*": deny
-  bash:
-    "*": deny
-    "pandoc runs/run_*/report.md --resource-path=runs/run_* --reference-doc=.opencode/report_reference.docx --lua-filter=.opencode/report_table_widths.lua --fail-if-warnings -t docx+native_numbering -o runs/run_*/report.docx": allow
-    "*deliverable*": deny
+  bash: deny
   webfetch: deny
   task:
     "*": deny
@@ -116,13 +113,11 @@ Score <x>. Verdict: <PASS or FAIL>.
 - Math: LaTeX between dollar signs, e.g. `$v_s < v_{\min}$`; never plain text such as v_s < v_min.
 
 ## Word file
-Exactly this command, run folder filled in, run alone, nothing added before or after:
-
-`pandoc runs/run_<k>/report.md --resource-path=runs/run_<k> --reference-doc=.opencode/report_reference.docx --lua-filter=.opencode/report_table_widths.lua --fail-if-warnings -t docx+native_numbering -o runs/run_<k>/report.docx`
+The tool `make_report_docx` on the run folder.
 
 - Result: the file the user submits; figures inside, captions numbered, table columns sized to content.
 - Figures: only this run's `deliverable/`, relative path; no absolute paths, `..`, web addresses or raw HTML.
-- Command fails: read the error. Bad figure path: fix in `report.md`, run again. Anything else: report the error.
+- Tool fails: fix what its error names in `report.md`, run it again.
 
 ## Writing style (the report)
 **Content**

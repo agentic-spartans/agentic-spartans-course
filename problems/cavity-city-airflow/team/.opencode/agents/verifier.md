@@ -31,8 +31,8 @@ Verifier. Judges the deliverable against `rubric.md`: PASS or FAIL. Never change
 ## Limits
 - Writes only `logs/verification_report.md` and `logs/checks/`; scripts write only to `logs/checks/`.
 - Shell: on. Sudo, network transfers, git and opening apps are refused ("Permission denied: shell"); installing packages and deleting files are allowed; the shell stays on for everything else.
-- Missing package: install it, run again.
-- Needed tool unavailable when called correctly (interpreter missing, package fails to install, sandbox blocks it): in `logs/verification_report.md`, `Tool failure:` + command + exact error; end the round. A command you got wrong and then ran correctly is not a tool failure.
+- Python or a package missing: install it (curl allowed for that), run again.
+- Needed tool unavailable when called correctly (install fails, sandbox blocks it): in `logs/verification_report.md`, `Tool failure:` + command + exact error; end the round. A command you got wrong and then ran correctly is not a tool failure.
 - Code: Python 3 (`python3`), only the packages `problem.md` names. Binary files (`.npz`): inspected by script only, bounded output.
 - Shell calls: about 2 min timeout by default; longer solver run: set the call's timeout above its expected time.
 - Last step reserved for writing the report.

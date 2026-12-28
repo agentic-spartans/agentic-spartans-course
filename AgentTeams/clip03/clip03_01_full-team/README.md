@@ -26,8 +26,8 @@ The files that start with a dot are hidden: show them with Command + Shift + per
 - `.opencode/commands/do.md`: the saved prompt behind `/do`, the run order and the plan pause.
 - `.opencode/agent_template.md`: copy it into `.opencode/agents/` to add an agent, and add a step for it in `do.md`.
 - `AGENTS.md`: rules every agent reads (plain sentences, work only inside this folder, how to delete).
-- `.opencode/plugins/run-cost-limit.js`: limits each chat and its agents to about $3. Calls already running can go over. Type `/add-dollar` in that chat to add $1 and continue. Helper agents start in the foreground, so Stop stops them too (unless you press Ctrl+B).
+- `.opencode/plugins/run-cost-limit.js`: limits each chat and its agents to about $3. Calls already running can go over. Type `/add-dollar` in that chat to add $1 and continue. Stop in the main chat stops its helper agents too.
 - `.opencode/plugins/report-docx.js` and `.opencode/vendor/`: turn `report.md` into `report.docx` inside OpenCode, so you install nothing.
 - `tools/render_page.py`: lets the team look at a web page it made, the way a reader would. It needs Python and Playwright, so it matters only when your result is a web page.
 
-These rules prevent accidents; they do not lock the agents in. Keep files you care about out of AgentTeams.
+The agents are told to work only in this folder, but nothing locks them in. Keep a backup of files you care about, and have no private files where the agents can reach them.

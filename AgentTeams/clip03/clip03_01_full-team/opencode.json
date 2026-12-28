@@ -2,6 +2,7 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "openrouter/openai/gpt-6-luna",
   "enabled_providers": ["openrouter"],
+  "automations": false,
   "websearch": { "provider": "exa" },
   "agent": {
     "build": { "disable": true },
@@ -69,6 +70,7 @@
     "external_directory": { "*": "ask", "~/.local/share/opencode/tool-output/*": "allow" },
     "skill": "deny",
     "execute": "deny",
+    "opencode_session_*": "deny",
     "question": "deny",
     "doom_loop": "ask"
   }

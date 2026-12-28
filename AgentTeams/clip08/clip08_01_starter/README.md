@@ -25,13 +25,13 @@ The planner plans the work and the checks the result must pass, and you approve 
 
 ## What is in the folder
 
-- `opencode.json`: the model and what the agents may do. Agents may read and write anything in this folder; anything outside it asks first.
+- `opencode.json`: the model and what the agents may do.
 - `.opencode/agents/`: one short file per agent: what it does, and its job in one line. `orchestrator.md` is empty on purpose: its instructions live in `/do`.
 - `.opencode/commands/do.md`: the saved prompt behind `/do`, the run order and the plan pause.
 - `.opencode/agent_template.md`: copy it into `.opencode/agents/` to add an agent.
 - `AGENTS.md`: rules every agent reads (plain sentences, work only inside this folder, how to delete).
-- `.opencode/plugins/run-cost-limit.js`: limits each chat and its agents to about $3. Calls already running can go over. Type `/add-dollar` in that chat to add $1 and continue. Helper agents start in the foreground, so Stop stops them too (unless you press Ctrl+B).
+- `.opencode/plugins/run-cost-limit.js`: limits each chat and its agents to about $3. Calls already running can go over. Type `/add-dollar` in that chat to add $1 and continue. Stop in the main chat stops its helper agents too.
 - `.opencode/plugins/report-docx.js` and `.opencode/vendor/`: turn `report.md` into `report.docx` inside OpenCode, so you install nothing.
 - `tools/render_page.py`: lets the team look at a web page it made, the way a reader would. It needs Python and Playwright, so it matters only when your result is a web page.
 
-These rules prevent accidents; they do not lock the agents in. Put your project's files inside your copy, and keep a backup copy of them elsewhere.
+The agents are told to work only in this folder, but nothing locks them in. Put your project's files inside your copy, keep a backup copy of them elsewhere, and have no private files where the agents can reach them.

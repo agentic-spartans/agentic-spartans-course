@@ -142,6 +142,12 @@ export default {
     })
 
     await ctx.session.hook("context", async (event) => {
+      // After Stop, a notice from a helper does not start the stopped agent again; a message from the user does.
+      if (userStopped.has(event.sessionID)) {
+        const news = event.messages.slice(event.messages.findLastIndex((m) => m.role !== "user") + 1)
+        if (news.length && news.every((m) => m.metadata?.source === "subagent")) return void (await ctx.session.interrupt({ sessionID: event.sessionID }))
+        userStopped.delete(event.sessionID)
+      }
       try {
         const { run, total } = await check(event.sessionID)
         if (!run.stopped && total >= limitOf(run) - Math.min(RESERVE_USD, limitOf(run) / 2)) event.system.push({ type: "text", text: wrapUp(run, total) })
@@ -166,16 +172,25 @@ export default {
       if (event.env && typeof event.env === "object") event.env.OPENCODE_SERVER_PASSWORD = ""
     })
 
-    await ctx.tool.hook("execute.before", (event) => { if (event.tool === "subagent" && event.input?.background) event.input = { ...event.input, background: false } }) // subagents run in the foreground, so Stop on the main session stops them
+    // Stop reaches the helper agents too. OpenCode runs them in the background, so an agent waits here for each helper it starts and
+    // keeps its Stop button; the event loop below then stops the helpers of a session the user stopped.
+    await ctx.tool.hook("execute.after", async (event) => {
+      const helper = event.tool === "subagent" && event.status === "completed" && event.result.metadata?.sessionID
+      if (helper) await ctx.session.wait({ sessionID: helper }).catch(() => {})
+    })
+    const userStopped = new Set()
 
-    // An exhausted OpenRouter key (402) gets its own plain message, separate from the run limit.
-    await ctx.session.hook("http.response", (event) => {
-      if (event.response.status !== 402) return
+    // An exhausted OpenRouter key (402, or 403 "Key limit exceeded") gets its own plain message, separate from the run limit.
+    await ctx.session.hook("http.response", async (event) => {
+      const { status, headers } = event.response
+      if (headers.has("retry-after")) return // a short wait, not an empty key
+      if (status !== 402 && !(status === 403 && /key limit exceeded/i.test(await event.response.clone().text()))) return
       const message =
         "The OpenRouter key has used up its credit, so no AI calls can be made right now. This is not the run cost limit: " +
-        "/add-dollar will not help. Ask your instructor for more credit, or wait for the key's limit to reset; then type: continue."
-      event.response = new Response(JSON.stringify({ error: { message, code: 402 } }), {
-        status: 402,
+        "/add-dollar will not help. With a course key, open Get your key in D2L and click Request more credit; with your own key, add credit or raise the key's limit at openrouter.ai. " +
+        "Then type: continue."
+      event.response = new Response(JSON.stringify({ error: { message, code: status } }), {
+        status,
         headers: { "content-type": "application/json" },
       })
     })
@@ -184,6 +199,11 @@ export default {
     const controller = new AbortController()
     ;(async () => {
       for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+        if (event.type === "session.execution.interrupted" && event.data.reason === "user") {
+          userStopped.add(event.data.sessionID)
+          const helpers = await ctx.session.list({ parentID: event.data.sessionID, limit: 1000 }).catch(() => ({ data: [] }))
+          for (const { id } of helpers.data) await ctx.session.interrupt({ sessionID: id }).catch(() => {})
+        }
         if (event.type !== "session.created") continue
         const { sessionID, parentID } = event.data ?? {}
         parentOf.set(sessionID, parentID ?? "")

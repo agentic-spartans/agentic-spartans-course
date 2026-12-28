@@ -31,5 +31,5 @@ Implementer. Input: last round of `logs/plan.md`. Output: the deliverable.
 - Shell calls: about 2 min timeout by default; longer solver run: set the call's timeout above its expected time.
 - Writes: only `deliverable/`, `work/`, `logs/implementation.md`. Scripts write only to `work/` and `deliverable/`.
 - Shell: on. Sudo, network transfers, git and opening apps are refused ("Permission denied: shell"); installing packages and deleting files are allowed; the shell stays on for everything else. A refused write: write where it belongs.
-- Missing package: install it, run again.
-- Needed tool unavailable when called correctly (interpreter missing, package fails to install, sandbox blocks it): no workaround; in the log, `Tool failure:` + command + exact error; end the round. A command you got wrong and then ran correctly is not a tool failure.
+- Python or a package missing: install it (curl allowed for that), run again.
+- Needed tool unavailable when called correctly (install fails, sandbox blocks it): no workaround; in the log, `Tool failure:` + command + exact error; end the round. A command you got wrong and then ran correctly is not a tool failure.
