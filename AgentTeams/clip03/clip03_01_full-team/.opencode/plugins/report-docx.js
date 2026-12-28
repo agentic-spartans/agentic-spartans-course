@@ -147,7 +147,7 @@ const split = (line) => line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "")
 function cells(line, count) { // a | inside math or code is no cell border when the row otherwise has too many cells
   const plain = split(line)
   if (plain.length === count) return plain
-  return split(line.replace(PARTS, (part, code, math) => code || math ? part.replace(/\|/g, "\u0001") : part)).map((c) => c.replace(/\u0001/g, "|"))
+  return split(line.replace(PARTS, (part, code, math) => code || math ? part.replace(/(?<!\\)\|/g, "\u0001") : part)).map((c) => c.replace(/\u0001/g, "|"))
 }
 const rule = { style: BorderStyle.SINGLE, size: 4, color: "999999" }
 const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }
